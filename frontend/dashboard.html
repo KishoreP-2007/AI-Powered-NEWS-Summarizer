@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — NewsAI</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .dashboard-welcome {
+      padding: 36px 0 24px;
+    }
+
+    .welcome-title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .welcome-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .category-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .category-pill-count {
+      background: var(--bg-card);
+      border-radius: 100px;
+      padding: 1px 7px;
+      font-size: 0.75rem;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .action-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .action-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(79,110,247,0.4);
+      box-shadow: var(--shadow-md);
+    }
+
+    .action-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .action-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .action-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      transition: background var(--transition);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .recent-item:hover { background: var(--bg-card-hover); }
+    .recent-item + .recent-item { border-top: 1px solid var(--border); }
+
+    .recent-type-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .recent-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .recent-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sidebar-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .sidebar-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .search-bar {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .search-bar input {
+      padding-left: 42px;
+    }
+
+    .search-bar .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-layout { grid-template-columns: 1fr; }
+      .quick-actions { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="mainNav"></nav>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <!-- Welcome -->
+      <div class="dashboard-welcome">
+        <h1 class="welcome-title" id="welcomeTitle">Good morning, User 👋</h1>
+        <p class="welcome-subtitle" id="welcomeSubtitle">Here's your news intelligence overview</p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid fade-in">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-blue">📊</div>
+          <div>
+            <div class="stat-value" id="statTotal">—</div>
+            <div class="stat-label">Total Analyses</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-green">📈</div>
+          <div>
+            <div class="stat-value" id="statPositive" style="color:var(--positive)">—</div>
+            <div class="stat-label">Positive</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-red">📉</div>
+          <div>
+            <div class="stat-value" id="statNegative" style="color:var(--negative)">—</div>
+            <div class="stat-label">Negative</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-gray">➡️</div>
+          <div>
+            <div class="stat-value" id="statNeutral" style="color:var(--neutral)">—</div>
+            <div class="stat-label">Neutral</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-layout">
+        <!-- Main Content -->
+        <div>
+          <!-- Quick Actions -->
+          <div class="section-header">
+            <div class="section-title">Quick Actions</div>
+          </div>
+          <div class="quick-actions fade-in fade-in-delay-1">
+            <a href="/analyze.html" class="action-card">
+              <div class="action-icon" style="background:var(--accent-blue-glow);">🔬</div>
+              <div>
+                <div class="action-title">Analyze New Article</div>
+                <div class="action-desc">Paste text, URL, or upload a file</div>
+              </div>
+            </a>
+            <a href="/history.html" class="action-card">
+              <div class="action-icon" style="background:rgba(20,184,166,0.1);">📋</div>
+              <div>
+                <div class="action-title">View Full History</div>
+                <div class="action-desc">Browse all past analyses</div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Recent Analyses -->
+          <div class="section-header" style="margin-top:8px;">
+            <div class="section-title">Recent Analyses</div>
+          </div>
+
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              class="form-control"
+              id="searchInput"
+              placeholder="Search analyses..."
+              oninput="handleSearch(this.value)"
+            />
+          </div>
+
+          <div class="card" style="padding:0;" id="recentList">
+            <div class="empty-state" id="recentEmpty" style="display:none;">
+              <div class="empty-icon">📰</div>
+              <div class="empty-title">No analyses yet</div>
+              <div class="empty-desc">Start by analyzing your first news article</div>
+              <a href="/analyze.html" class="btn btn-primary" style="margin-top:16px;">Analyze Now →</a>
+            </div>
+            <div id="recentItems"></div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+          <div class="sidebar-section fade-in fade-in-delay-2">
+            <div class="sidebar-title">📂 Top Categories</div>
+            <div id="categoryPills" class="category-pills">
+              <div style="color:var(--text-muted);font-size:0.85rem;">Loading...</div>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-title">⚡ Quick Tip</div>
+            <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;">
+              Try analyzing articles from multiple categories to build a more complete picture of daily news. Use the History filter to compare sentiment trends over time.
+            </p>
+          </div>
+
+          <a href="/analyze.html" class="btn btn-primary btn-full" style="margin-top:4px;">
+            🔬 Analyze Article
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/utils.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not authenticated');
+    Navbar.init('dashboard');
+
+    // Welcome message
+    const user = Auth.getUser();
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('welcomeTitle').textContent = `${greeting}, ${user?.name?.split(' ')[0] || 'User'} 👋`;
+
+    let allRecent = [];
+
+    async function loadDashboard() {
+      try {
+        const data = await API.news.stats();
+        const { stats, categoryStats, recentAnalyses } = data;
+
+        // Update stat cards
+        document.getElementById('statTotal').textContent = stats.total;
+        document.getElementById('statPositive').textContent = stats.positive;
+        document.getElementById('statNegative').textContent = stats.negative;
+        document.getElementById('statNeutral').textContent = stats.neutral;
+
+        // Category pills
+        const pillsEl = document.getElementById('categoryPills');
+        if (categoryStats.length === 0) {
+          pillsEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;">No data yet</div>';
+        } else {
+          pillsEl.innerHTML = categoryStats.map(c => `
+            <div class="category-pill">
+              ${c._id}
+              <span class="category-pill-count">${c.count}</span>
+            </div>
+          `).join('');
+        }
+
+        // Recent analyses
+        allRecent = recentAnalyses;
+        renderRecent(recentAnalyses);
+      } catch (err) {
+        Toast.error('Failed to load dashboard data.');
+        console.error(err);
+      }
+    }
+
+    function renderRecent(analyses) {
+      const list = document.getElementById('recentItems');
+      const empty = document.getElementById('recentEmpty');
+
+      if (!analyses || analyses.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      list.innerHTML = analyses.map(a => `
+        <a href="/analyze.html?id=${a._id}" class="recent-item">
+          <div class="recent-type-icon">${Utils.getInputTypeIcon(a.inputType)}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="recent-title">${a.title || Utils.truncate(a.shortSummary, 60) || 'Untitled Analysis'}</div>
+            <div class="recent-meta">
+              ${Utils.getSentimentBadge(a.sentiment)}
+              ${Utils.getCategoryBadge(a.category)}
+              <span style="font-size:0.75rem;color:var(--text-muted);">${Utils.timeAgo(a.createdAt)}</span>
+            </div>
+          </div>
+          <div style="color:var(--text-muted);font-size:18px;">›</div>
+        </a>
+      `).join('');
+    }
+
+    function handleSearch(query) {
+      if (!query.trim()) {
+        renderRecent(allRecent);
+        return;
+      }
+      const q = query.toLowerCase();
+      const filtered = allRecent.filter(a =>
+        (a.title || '').toLowerCase().includes(q) ||
+        (a.shortSummary || '').toLowerCase().includes(q) ||
+        (a.category || '').toLowerCase().includes(q)
+      );
+      renderRecent(filtered);
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

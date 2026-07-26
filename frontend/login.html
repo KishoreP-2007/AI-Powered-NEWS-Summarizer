@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — NewsAI</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      background:
+        radial-gradient(ellipse 50% 60% at 80% 50%, rgba(79,110,247,0.1) 0%, transparent 70%),
+        var(--bg-primary);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.5s ease;
+    }
+
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .auth-logo {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-teal));
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 16px;
+    }
+
+    .auth-title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .auth-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .form-control-icon {
+      position: relative;
+    }
+
+    .form-control-icon .icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .form-control-icon .form-control {
+      padding-left: 40px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .auth-footer a {
+      color: var(--accent-blue);
+      font-weight: 500;
+    }
+
+    .auth-footer a:hover { text-decoration: underline; }
+
+    .error-msg {
+      background: var(--negative-bg);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.875rem;
+      color: var(--negative);
+      margin-bottom: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">📰</div>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Sign in to your NewsAI account</p>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="form-control-icon">
+            <span class="icon">✉️</span>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              placeholder="you@example.com"
+              autocomplete="off"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="form-control-icon" style="position:relative;">
+            <span class="icon">🔒</span>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              placeholder="Your password"
+              autocomplete="new-password"
+              required
+            />
+            <button type="button" class="password-toggle" id="pwToggle">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="loginBtn">
+          Sign In
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="/register.html">Create one free</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme toggle floating -->
+  <button
+    class="theme-toggle"
+    onclick="Theme.toggle()"
+    id="themeToggle"
+    style="position:fixed;top:16px;right:16px;z-index:100;"
+  >🌙</button>
+
+  <script src="/js/utils.js"></script>
+  <script>
+    // Redirect if already logged in
+    Auth.redirectIfLoggedIn();
+    Theme.init();
+
+    // Clear fields on load — prevents browser from filling saved credentials
+    window.addEventListener('load', () => {
+      document.getElementById('email').value = '';
+      document.getElementById('password').value = '';
+    });
+
+    // Password visibility toggle
+    document.getElementById('pwToggle').addEventListener('click', function() {
+      const input = document.getElementById('password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      this.textContent = input.type === 'password' ? '👁️' : '🙈';
+    });
+
+    // Login form submission
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const errorMsg = document.getElementById('errorMsg');
+      errorMsg.style.display = 'none';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        errorMsg.textContent = 'Please fill in all fields.';
+        errorMsg.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Signing in...';
+
+      try {
+        const data = await API.auth.login({ email, password });
+        Auth.setSession(data.token, data.user);
+        Toast.success(`Welcome back, ${data.user.name.split(' ')[0]}!`);
+        setTimeout(() => window.location.href = '/dashboard.html', 500);
+      } catch (err) {
+        errorMsg.textContent = err.message || 'Login failed. Please try again.';
+        errorMsg.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — NewsAI</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+      padding-bottom: 60px;
+    }
+
+    .profile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px 24px;
+      text-align: center;
+      position: sticky;
+      top: 80px;
+    }
+
+    .profile-avatar-wrap {
+      position: relative;
+      width: 80px;
+      margin: 0 auto 16px;
+    }
+
+    .profile-avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      overflow: hidden;
+      transition: opacity var(--transition);
+    }
+
+    .profile-avatar:hover { opacity: 0.85; }
+
+    .avatar-edit-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 26px; height: 26px;
+      background: var(--accent-blue);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      border: 2px solid var(--bg-card);
+      transition: transform var(--transition);
+    }
+
+    .avatar-edit-badge:hover { transform: scale(1.1); }
+
+    .profile-name {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-email {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .profile-since {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      background: var(--bg-input);
+      border-radius: 100px;
+      display: inline-block;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .profile-stat {
+      background: var(--bg-input);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .profile-stat-value {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .profile-stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+
+    .section-card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .info-value {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .sentiment-bar-wrap {
+      margin-bottom: 12px;
+    }
+
+    .sentiment-bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .sentiment-bar-bg {
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .sentiment-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @media (max-width: 860px) {
+      .profile-layout { grid-template-columns: 1fr; }
+      .profile-card { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="mainNav"></nav>
+
+  <div class="page-wrapper">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">👤 Profile</h1>
+        <p class="page-subtitle">Your account information and statistics</p>
+      </div>
+
+      <div class="profile-layout">
+        <!-- Profile Card -->
+        <div>
+          <div class="profile-card fade-in">
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar" id="profileAvatar" onclick="document.getElementById('avatarInput').click()">—</div>
+              <div class="avatar-edit-badge" onclick="document.getElementById('avatarInput').click()">📷</div>
+              <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/jpg" style="display:none;" onchange="handleAvatarUpload(this)" />
+            </div>
+            <div class="profile-name" id="profileName">Loading...</div>
+            <div class="profile-email" id="profileEmail">—</div>
+            <div class="profile-since" id="profileSince">Member since —</div>
+
+            <div class="profile-stats">
+              <div class="profile-stat">
+                <div class="profile-stat-value" id="pStatTotal" style="color:var(--accent-blue)">—</div>
+                <div class="profile-stat-label">Total</div>
+              </div>
+              <div class="profile-stat">
+                <div class="profile-stat-value" id="pStatPositive" style="color:var(--positive)">—</div>
+                <div class="profile-stat-label">Positive</div>
+              </div>
+              <div class="profile-stat">
+                <div class="profile-stat-value" id="pStatNegative" style="color:var(--negative)">—</div>
+                <div class="profile-stat-label">Negative</div>
+              </div>
+            </div>
+
+            <div style="margin-top:20px;display:flex;flex-direction:column;gap:8px;">
+              <a href="/analyze.html" class="btn btn-primary btn-full">🔬 Analyze Article</a>
+              <button class="btn btn-ghost btn-full" onclick="Auth.logout()">🚪 Sign Out</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Content -->
+        <div>
+          <!-- Account Info -->
+          <div class="section-card fade-in fade-in-delay-1">
+            <div class="section-card-title">Account Information</div>
+            <div class="info-row">
+              <span class="info-label">Full Name</span>
+              <span class="info-value" id="infoName">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Email</span>
+              <span class="info-value" id="infoEmail">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Member Since</span>
+              <span class="info-value" id="infoCreated">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Last Login</span>
+              <span class="info-value" id="infoLastLogin">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Account Status</span>
+              <span class="badge badge-positive">✓ Active</span>
+            </div>
+          </div>
+
+          <!-- Analysis Stats -->
+          <div class="section-card fade-in fade-in-delay-2">
+            <div class="section-card-title">Analysis Statistics</div>
+
+            <div style="margin-bottom:24px;">
+              <div style="text-align:center;padding:20px;">
+                <div style="font-family:var(--font-display);font-size:3rem;font-weight:700;color:var(--accent-blue);" id="bigTotal">—</div>
+                <div style="font-size:0.85rem;color:var(--text-secondary);margin-top:4px;">Total Analyses Performed</div>
+              </div>
+            </div>
+
+            <div id="sentimentBars">
+              <div class="sentiment-bar-wrap">
+                <div class="sentiment-bar-header">
+                  <span>📈 Positive</span>
+                  <span id="posPercent">—%</span>
+                </div>
+                <div class="sentiment-bar-bg">
+                  <div class="sentiment-bar-fill" id="posBar" style="width:0%;background:var(--positive);"></div>
+                </div>
+              </div>
+              <div class="sentiment-bar-wrap">
+                <div class="sentiment-bar-header">
+                  <span>📉 Negative</span>
+                  <span id="negPercent">—%</span>
+                </div>
+                <div class="sentiment-bar-bg">
+                  <div class="sentiment-bar-fill" id="negBar" style="width:0%;background:var(--negative);"></div>
+                </div>
+              </div>
+              <div class="sentiment-bar-wrap">
+                <div class="sentiment-bar-header">
+                  <span>➡️ Neutral</span>
+                  <span id="neuPercent">—%</span>
+                </div>
+                <div class="sentiment-bar-bg">
+                  <div class="sentiment-bar-fill" id="neuBar" style="width:0%;background:var(--neutral);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="section-card" style="border-color:rgba(244,63,94,0.2);">
+            <div class="section-card-title" style="color:var(--negative);">⚠️ Account Actions</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;">Sign Out</div>
+                <div style="font-size:0.82rem;color:var(--text-secondary);">End your current session</div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="Auth.logout()">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/utils.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not authenticated');
+    Navbar.init('profile');
+
+    // Show stored avatar (if any) immediately, before the network call returns
+    function applyStoredAvatar() {
+      const user = Auth.getUser();
+      const el = document.getElementById('profileAvatar');
+      if (user?.avatar && el) {
+        el.innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+      }
+    }
+    applyStoredAvatar();
+
+    async function loadProfile() {
+      try {
+        const data = await API.auth.profile();
+        const { user, stats } = data;
+
+        // Avatar — show image if set, otherwise initials
+        const avatarEl = document.getElementById('profileAvatar');
+        if (user.avatar) {
+          avatarEl.innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+        } else {
+          const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+          avatarEl.textContent = initials;
+        }
+
+        // Profile card
+        document.getElementById('profileName').textContent = user.name;
+        document.getElementById('profileEmail').textContent = user.email;
+        document.getElementById('profileSince').textContent = `Member since ${new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
+
+        document.getElementById('pStatTotal').textContent = stats.total;
+        document.getElementById('pStatPositive').textContent = stats.positive;
+        document.getElementById('pStatNegative').textContent = stats.negative;
+
+        // Info rows
+        document.getElementById('infoName').textContent = user.name;
+        document.getElementById('infoEmail').textContent = user.email;
+        document.getElementById('infoCreated').textContent = Utils.formatDate(user.createdAt);
+        document.getElementById('infoLastLogin').textContent = user.lastLogin ? Utils.formatDate(user.lastLogin) : 'Just now';
+
+        // Big total
+        document.getElementById('bigTotal').textContent = stats.total;
+
+        // Sentiment bars
+        const total = stats.total || 1;
+        const posP = Math.round((stats.positive / total) * 100);
+        const negP = Math.round((stats.negative / total) * 100);
+        const neuP = Math.round((stats.neutral / total) * 100);
+
+        document.getElementById('posPercent').textContent = `${posP}%`;
+        document.getElementById('negPercent').textContent = `${negP}%`;
+        document.getElementById('neuPercent').textContent = `${neuP}%`;
+
+        setTimeout(() => {
+          document.getElementById('posBar').style.width = `${posP}%`;
+          document.getElementById('negBar').style.width = `${negP}%`;
+          document.getElementById('neuBar').style.width = `${neuP}%`;
+        }, 200);
+
+        // Update stored user
+        localStorage.setItem('user', JSON.stringify(user));
+
+      } catch (err) {
+        Toast.error('Failed to load profile.');
+        console.error(err);
+      }
+    }
+
+    async function handleAvatarUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      if (!['image/png', 'image/jpeg', 'image/jpg'].includes(file.type)) {
+        Toast.error('Please select a PNG or JPG image.');
+        input.value = '';
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        Toast.error('Image must be under 2MB.');
+        input.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const base64 = e.target.result; // data:image/png;base64,....
+
+        try {
+          Utils.showLoading('Updating avatar...');
+          const data = await API.request('PATCH', '/auth/avatar', { avatar: base64 });
+          Utils.hideLoading();
+
+          // Update stored user + UI immediately
+          localStorage.setItem('user', JSON.stringify(data.user));
+          document.getElementById('profileAvatar').innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+          Toast.success('Avatar updated!');
+
+          // Refresh navbar avatar too
+          Navbar.init('profile');
+        } catch (err) {
+          Utils.hideLoading();
+          Toast.error(err.message || 'Failed to upload avatar.');
+        }
+      };
+      reader.onerror = () => Toast.error('Failed to read image file.');
+      reader.readAsDataURL(file);
+      input.value = ''; // allow re-selecting the same file later
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — NewsAI</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      background:
+        radial-gradient(ellipse 50% 60% at 20% 50%, rgba(20,184,166,0.08) 0%, transparent 70%),
+        var(--bg-primary);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.5s ease;
+    }
+
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .auth-logo {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-blue));
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 16px;
+    }
+
+    .auth-title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .auth-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .form-control-icon {
+      position: relative;
+    }
+
+    .form-control-icon .icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .form-control-icon .form-control {
+      padding-left: 40px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .password-strength {
+      margin-top: 8px;
+    }
+
+    .strength-bar {
+      height: 4px;
+      background: var(--bg-input);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.3s, background 0.3s;
+    }
+
+    .strength-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .auth-footer a {
+      color: var(--accent-blue);
+      font-weight: 500;
+    }
+
+    .error-msg {
+      background: var(--negative-bg);
+      border: 1px solid rgba(244,63,94,0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.875rem;
+      color: var(--negative);
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .field-error {
+      font-size: 0.78rem;
+      color: var(--negative);
+      margin-top: 4px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">📰</div>
+        <h1 class="auth-title">Create account</h1>
+        <p class="auth-subtitle">Start analyzing news with AI — it's free</p>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="form-control-icon">
+            <span class="icon">👤</span>
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              placeholder="Jane Smith"
+              autocomplete="name"
+              required
+            />
+          </div>
+          <div class="field-error" id="nameError"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="form-control-icon">
+            <span class="icon">✉️</span>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="field-error" id="emailError"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="form-control-icon" style="position:relative;">
+            <span class="icon">🔒</span>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              placeholder="At least 6 characters"
+              autocomplete="new-password"
+              id="password"
+              required
+            />
+            <button type="button" class="password-toggle" id="pwToggle">👁️</button>
+          </div>
+          <div class="password-strength">
+            <div class="strength-bar"><div class="strength-fill" id="strengthFill" style="width:0%"></div></div>
+            <div class="strength-label" id="strengthLabel">Enter a password</div>
+          </div>
+          <div class="field-error" id="passwordError"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="form-control-icon" style="position:relative;">
+            <span class="icon">🔒</span>
+            <input
+              type="password"
+              class="form-control"
+              id="confirmPassword"
+              placeholder="Repeat your password"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <div class="field-error" id="confirmError"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="registerBtn">
+          Create Account
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="/login.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <button
+    class="theme-toggle"
+    onclick="Theme.toggle()"
+    id="themeToggle"
+    style="position:fixed;top:16px;right:16px;z-index:100;"
+  >🌙</button>
+
+  <script src="/js/utils.js"></script>
+  <script>
+    Auth.redirectIfLoggedIn();
+    Theme.init();
+
+    // Password toggle
+    document.getElementById('pwToggle').addEventListener('click', function() {
+      const input = document.getElementById('password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      this.textContent = input.type === 'password' ? '👁️' : '🙈';
+    });
+
+    // Password strength meter
+    document.getElementById('password').addEventListener('input', function() {
+      const pw = this.value;
+      const fill = document.getElementById('strengthFill');
+      const label = document.getElementById('strengthLabel');
+
+      let strength = 0;
+      if (pw.length >= 6) strength++;
+      if (pw.length >= 10) strength++;
+      if (/[A-Z]/.test(pw)) strength++;
+      if (/[0-9]/.test(pw)) strength++;
+      if (/[^A-Za-z0-9]/.test(pw)) strength++;
+
+      const levels = [
+        { w: '0%', color: '', text: 'Enter a password' },
+        { w: '25%', color: '#f43f5e', text: 'Weak' },
+        { w: '50%', color: '#f59e0b', text: 'Fair' },
+        { w: '75%', color: '#3b82f6', text: 'Good' },
+        { w: '100%', color: '#10b981', text: 'Strong 💪' }
+      ];
+
+      const level = levels[Math.min(strength, 4)];
+      fill.style.width = level.w;
+      fill.style.background = level.color;
+      label.textContent = level.text;
+      label.style.color = level.color || 'var(--text-muted)';
+    });
+
+    function clearErrors() {
+      ['nameError','emailError','passwordError','confirmError'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      document.getElementById('errorMsg').style.display = 'none';
+    }
+
+    function showFieldError(id, msg) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.style.display = 'block'; }
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearErrors();
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      let hasError = false;
+      if (name.length < 2) { showFieldError('nameError', 'Name must be at least 2 characters'); hasError = true; }
+      if (!/\S+@\S+\.\S+/.test(email)) { showFieldError('emailError', 'Please enter a valid email'); hasError = true; }
+      if (password.length < 6) { showFieldError('passwordError', 'Password must be at least 6 characters'); hasError = true; }
+      if (password !== confirmPassword) { showFieldError('confirmError', 'Passwords do not match'); hasError = true; }
+      if (hasError) return;
+
+      const btn = document.getElementById('registerBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Creating account...';
+
+      try {
+        const data = await API.auth.register({ name, email, password });
+        Auth.setSession(data.token, data.user);
+        Toast.success(`Welcome to NewsAI, ${data.user.name.split(' ')[0]}!`);
+        setTimeout(() => window.location.href = '/dashboard.html', 600);
+      } catch (err) {
+        const errorMsg = document.getElementById('errorMsg');
+        errorMsg.textContent = err.message || 'Registration failed. Please try again.';
+        errorMsg.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

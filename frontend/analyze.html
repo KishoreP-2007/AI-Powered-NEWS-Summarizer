@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analyze — NewsAI</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .analyze-layout {
+      display: grid;
+      grid-template-columns: 480px 1fr;
+      gap: 28px;
+      align-items: start;
+      padding-bottom: 60px;
+    }
+
+    .input-panel {
+      position: sticky;
+      top: 80px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    /* Result panel */
+    .result-panel {
+      animation: fadeIn 0.5s ease;
+    }
+
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+
+    .result-section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .summary-body {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: var(--text-primary);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .result-meta-item {
+      background: var(--bg-input);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .result-meta-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .result-meta-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .original-text-box {
+      background: var(--bg-input);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 0.875rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .copy-btn:hover { color: var(--text-primary); border-color: var(--accent-blue); }
+
+    .empty-result {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    .char-count {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .file-selected {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--accent-blue-glow);
+      border: 1px solid rgba(79,110,247,0.3);
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+    }
+
+    .file-name {
+      flex: 1;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--accent-blue);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1000px) {
+      .analyze-layout { grid-template-columns: 1fr; }
+      .input-panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="mainNav"></nav>
+
+  <div class="page-wrapper">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">🔬 Analyze News</h1>
+        <p class="page-subtitle">Submit content in any format and get instant AI-powered insights</p>
+      </div>
+
+      <div class="analyze-layout">
+        <!-- Input Panel -->
+        <div class="input-panel">
+          <div class="panel-card">
+            <div class="panel-title">Input Content</div>
+
+            <!-- Input Type Tabs -->
+            <div class="input-tabs">
+              <button class="input-tab active" data-tab="text" onclick="switchTab('text', this)">
+                📝 <span>Text</span>
+              </button>
+              <button class="input-tab" data-tab="url" onclick="switchTab('url', this)">
+                🔗 <span>URL</span>
+              </button>
+              <button class="input-tab" data-tab="image" onclick="switchTab('image', this)">
+                🖼️ <span>Image</span>
+              </button>
+              <button class="input-tab" data-tab="document" onclick="switchTab('document', this)">
+                📄 <span>Document</span>
+              </button>
+            </div>
+
+            <!-- Text Input -->
+            <div id="tab-text">
+              <div class="form-group">
+                <label class="form-label">Paste article text</label>
+                <textarea
+                  class="form-control"
+                  id="textInput"
+                  placeholder="Paste news article content here... (minimum 50 characters)"
+                  style="min-height:200px;"
+                  oninput="updateCharCount(this)"
+                ></textarea>
+                <div class="char-count" id="charCount">0 characters</div>
+              </div>
+            </div>
+
+            <!-- URL Input -->
+            <div id="tab-url" style="display:none;">
+              <div class="form-group">
+                <label class="form-label">News article URL</label>
+                <input
+                  type="url"
+                  class="form-control"
+                  id="urlInput"
+                  placeholder="https://www.bbc.com/news/article-name"
+                />
+                <div style="margin-top:8px;font-size:0.8rem;color:var(--text-muted);">
+                  ℹ️ Works with most public news sites. If a URL fails, copy and paste the article text in the Text tab instead.
+                </div>
+              </div>
+            </div>
+
+            <!-- Image Upload -->
+            <div id="tab-image" style="display:none;">
+              <div
+                class="upload-zone"
+                id="imageZone"
+                onclick="document.getElementById('imageFile').click()"
+                ondragover="handleDragOver(event)"
+                ondragleave="handleDragLeave(event)"
+                ondrop="handleFileDrop(event, 'image')"
+              >
+                <div class="upload-icon">🖼️</div>
+                <div class="upload-title">Upload Image</div>
+                <div class="upload-subtitle">JPG, JPEG, PNG • Max 10MB<br>Text will be extracted via OCR</div>
+              </div>
+              <input type="file" id="imageFile" accept=".jpg,.jpeg,.png" style="display:none;" onchange="handleFileSelect(this, 'image')" />
+              <div id="imageSelected" style="display:none;"></div>
+            </div>
+
+            <!-- Document Upload -->
+            <div id="tab-document" style="display:none;">
+              <div
+                class="upload-zone"
+                id="documentZone"
+                onclick="document.getElementById('documentFile').click()"
+                ondragover="handleDragOver(event)"
+                ondragleave="handleDragLeave(event)"
+                ondrop="handleFileDrop(event, 'document')"
+              >
+                <div class="upload-icon">📄</div>
+                <div class="upload-title">Upload Document</div>
+                <div class="upload-subtitle">PDF, DOCX, TXT • Max 10MB<br>Text will be extracted automatically</div>
+              </div>
+              <input type="file" id="documentFile" accept=".pdf,.docx,.txt" style="display:none;" onchange="handleFileSelect(this, 'document')" />
+              <div id="documentSelected" style="display:none;"></div>
+            </div>
+
+            <div style="margin-top:20px;">
+              <button class="btn btn-primary btn-full btn-lg" id="analyzeBtn" onclick="runAnalysis()">
+                🔬 Analyze with AI
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Panel -->
+        <div id="resultPanel">
+          <div class="empty-result" id="emptyResult">
+            <div style="font-size:48px;margin-bottom:16px;">🤖</div>
+            <div style="font-size:1.1rem;font-weight:600;margin-bottom:8px;">Ready to Analyze</div>
+            <div style="color:var(--text-secondary);font-size:0.9rem;">Submit content on the left to see AI-powered insights here.</div>
+          </div>
+          <div id="analysisResult" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/utils.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not authenticated');
+    Navbar.init('analyze');
+
+    let currentTab = 'text';
+    let selectedFile = null;
+    let currentAnalysisId = null;
+
+    // Check for ID param (view existing)
+    const params = new URLSearchParams(window.location.search);
+    const viewId = params.get('id');
+    if (viewId) {
+      loadExistingAnalysis(viewId);
+    }
+
+    function switchTab(tab, btn) {
+      currentTab = tab;
+      selectedFile = null;
+
+      // Update tabs UI
+      document.querySelectorAll('.input-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Show/hide panels
+      ['text', 'url', 'image', 'document'].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+      });
+    }
+
+    function updateCharCount(textarea) {
+      document.getElementById('charCount').textContent = `${textarea.value.length} characters`;
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleFileDrop(e, type) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) processFile(file, type);
+    }
+
+    function handleFileSelect(input, type) {
+      const file = input.files[0];
+      if (file) processFile(file, type);
+    }
+
+    function processFile(file, type) {
+      selectedFile = file;
+      const containerId = `${type}Selected`;
+      const container = document.getElementById(containerId);
+      container.style.display = 'block';
+      container.innerHTML = `
+        <div class="file-selected">
+          <span>${type === 'image' ? '🖼️' : '📄'}</span>
+          <span class="file-name">${file.name}</span>
+          <span style="font-size:0.75rem;color:var(--text-muted);">${(file.size / 1024).toFixed(0)} KB</span>
+          <button onclick="clearFile('${type}')" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;">✕</button>
+        </div>
+      `;
+    }
+
+    function clearFile(type) {
+      selectedFile = null;
+      document.getElementById(`${type}File`).value = '';
+      document.getElementById(`${type}Selected`).style.display = 'none';
+      document.getElementById(`${type}Selected`).innerHTML = '';
+    }
+
+    async function runAnalysis() {
+      const btn = document.getElementById('analyzeBtn');
+
+      try {
+        let result;
+
+        if (currentTab === 'text') {
+          const text = document.getElementById('textInput').value.trim();
+          if (!text || text.length < 50) {
+            Toast.warning('Please enter at least 50 characters of text.');
+            return;
+          }
+          Utils.showLoading('Analyzing text with AI...');
+          result = await API.news.analyze({ text, inputType: 'text' });
+
+        } else if (currentTab === 'url') {
+          const url = document.getElementById('urlInput').value.trim();
+          if (!url) { Toast.warning('Please enter a URL.'); return; }
+          Utils.showLoading('Fetching article from URL...');
+          result = await API.news.analyze({ url, inputType: 'url' });
+
+        } else if (currentTab === 'image' || currentTab === 'document') {
+          if (!selectedFile) {
+            Toast.warning('Please select a file to upload.');
+            return;
+          }
+          const formData = new FormData();
+          formData.append('file', selectedFile);
+          Utils.showLoading(`Extracting text from ${currentTab}...`);
+          result = await API.news.upload(formData);
+        }
+
+        Utils.hideLoading();
+        currentAnalysisId = result.analysis._id;
+        renderResult(result.analysis);
+        Toast.success('Analysis complete!');
+
+      } catch (err) {
+        Utils.hideLoading();
+        Toast.error(err.message || 'Analysis failed. Please try again.');
+      }
+    }
+
+    async function loadExistingAnalysis(id) {
+      try {
+        Utils.showLoading('Loading analysis...');
+        const data = await API.news.get(id);
+        Utils.hideLoading();
+        currentAnalysisId = id;
+        renderResult(data.analysis);
+      } catch (err) {
+        Utils.hideLoading();
+        Toast.error('Could not load analysis.');
+      }
+    }
+
+    function renderResult(a) {
+      document.getElementById('emptyResult').style.display = 'none';
+      const resultEl = document.getElementById('analysisResult');
+      resultEl.style.display = 'block';
+
+      const keywords = Array.isArray(a.keywords) ? a.keywords : [];
+      const topics = Array.isArray(a.topics) ? a.topics : [];
+
+      resultEl.innerHTML = `
+        <div class="result-panel">
+          <!-- Header -->
+          <div class="result-card">
+            <div class="result-header">
+              <div>
+                <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:8px;">
+                  ${a.title || 'Analysis Result'}
+                </h2>
+                <div class="result-badges">
+                  ${Utils.getSentimentBadge(a.sentiment)}
+                  ${Utils.getCategoryBadge(a.category)}
+                  <span class="badge badge-blue">${Utils.getInputTypeIcon(a.inputType)} ${a.inputType}</span>
+                  <span style="font-size:0.8rem;color:var(--text-muted);">${Utils.formatDate(a.createdAt)}</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="exportPDF()">📥 Export PDF</button>
+                <button class="btn btn-secondary btn-sm" onclick="copySummary()">📋 Copy</button>
+                ${currentAnalysisId ? `<button class="btn btn-danger btn-sm" onclick="deleteAnalysis('${currentAnalysisId}')">🗑️ Delete</button>` : ''}
+              </div>
+            </div>
+
+            <!-- Confidence -->
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:4px;">
+                <span style="color:var(--text-secondary);">Sentiment Confidence</span>
+                <span style="font-weight:600;color:var(--accent-blue);">${a.confidence}%</span>
+              </div>
+              <div class="confidence-bar">
+                <div class="confidence-fill" id="confFill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summaries -->
+          <div class="result-card">
+            <div class="result-section-title">📝 Summary</div>
+            <div class="summary-tabs">
+              <button class="summary-tab active" onclick="switchSummary('short', this)">Short (~50w)</button>
+              <button class="summary-tab" onclick="switchSummary('medium', this)">Medium (~100w)</button>
+              <button class="summary-tab" onclick="switchSummary('detailed', this)">Detailed (~200w)</button>
+            </div>
+            <div id="summary-short" class="summary-content active">
+              <p class="summary-body">${a.shortSummary || 'No summary available.'}</p>
+            </div>
+            <div id="summary-medium" class="summary-content">
+              <p class="summary-body">${a.mediumSummary || 'No summary available.'}</p>
+            </div>
+            <div id="summary-detailed" class="summary-content">
+              <p class="summary-body">${a.detailedSummary || 'No summary available.'}</p>
+            </div>
+          </div>
+
+          <!-- Keywords & Topics -->
+          <div class="result-grid">
+            <div class="result-card">
+              <div class="result-section-title">🔑 Keywords</div>
+              <div class="keywords-grid">
+                ${keywords.length > 0
+                  ? keywords.map(k => `<span class="tag">${k}</span>`).join('')
+                  : '<span style="color:var(--text-muted);font-size:0.85rem;">None extracted</span>'
+                }
+              </div>
+            </div>
+            <div class="result-card">
+              <div class="result-section-title">🏷️ Topic Tags</div>
+              <div class="keywords-grid">
+                ${topics.length > 0
+                  ? topics.map(t => `<span class="tag" style="border-color:rgba(79,110,247,0.3);color:var(--accent-blue);">${t}</span>`).join('')
+                  : '<span style="color:var(--text-muted);font-size:0.85rem;">None detected</span>'
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Original Content -->
+          <div class="result-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <div class="result-section-title" style="margin:0;">📰 Original Content</div>
+              <button class="copy-btn" onclick="Utils.copyToClipboard(document.getElementById('origText').textContent)">
+                📋 Copy
+              </button>
+            </div>
+            <div class="original-text-box" id="origText">${a.originalText || ''}</div>
+          </div>
+        </div>
+      `;
+
+      // Animate confidence bar
+      setTimeout(() => {
+        const fill = document.getElementById('confFill');
+        if (fill) fill.style.width = `${a.confidence}%`;
+      }, 100);
+
+      // Scroll to result on mobile
+      if (window.innerWidth < 1000) {
+        document.getElementById('analysisResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // Store current summary type
+      window._currentAnalysis = a;
+    }
+
+    function switchSummary(type, btn) {
+      document.querySelectorAll('.summary-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.summary-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`summary-${type}`).classList.add('active');
+    }
+
+    function copySummary() {
+      if (!window._currentAnalysis) return;
+      const text = `${window._currentAnalysis.title || 'Analysis'}\n\n` +
+        `SUMMARY:\n${window._currentAnalysis.mediumSummary}\n\n` +
+        `Category: ${window._currentAnalysis.category}\n` +
+        `Sentiment: ${window._currentAnalysis.sentiment} (${window._currentAnalysis.confidence}% confidence)\n\n` +
+        `Keywords: ${(window._currentAnalysis.keywords || []).join(', ')}`;
+      Utils.copyToClipboard(text);
+    }
+
+    async function deleteAnalysis(id) {
+      if (!confirm('Delete this analysis? This cannot be undone.')) return;
+      try {
+        await API.news.delete(id);
+        Toast.success('Analysis deleted.');
+        document.getElementById('analysisResult').style.display = 'none';
+        document.getElementById('emptyResult').style.display = 'block';
+      } catch (err) {
+        Toast.error('Failed to delete analysis.');
+      }
+    }
+
+    function exportPDF() {
+      if (!window._currentAnalysis) return;
+      const a = window._currentAnalysis;
+      const content = `
+NEWS ANALYSIS REPORT
+Generated by NewsAI
+${new Date().toLocaleDateString()}
+
+TITLE: ${a.title || 'Analysis'}
+CATEGORY: ${a.category}
+SENTIMENT: ${a.sentiment} (${a.confidence}% confidence)
+
+SHORT SUMMARY:
+${a.shortSummary}
+
+MEDIUM SUMMARY:
+${a.mediumSummary}
+
+DETAILED SUMMARY:
+${a.detailedSummary}
+
+KEYWORDS: ${(a.keywords || []).join(', ')}
+TOPICS: ${(a.topics || []).join(', ')}
+
+ORIGINAL CONTENT:
+${a.originalText}
+      `.trim();
+
+      const blob = new Blob([content], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `news-analysis-${Date.now()}.txt`;
+      link.click();
+      URL.revokeObjectURL(url);
+      Toast.success('Analysis exported!');
+    }
+  </script>
+</body>
+</html>
